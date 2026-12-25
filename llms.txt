@@ -1,0 +1,7 @@
+# blood-skills
+
+> Coding-agent skills for Blood 0.0.22, maintained by Build on Blood.
+
+- [blood-capability-gate](https://github.com/build-on-blood/blood-skills/blob/main/skills/blood-capability-gate/SKILL.md): fail-closed capability ceilings and compile-time negative leak controls.
+- [blood-factory-build](https://github.com/build-on-blood/blood-skills/blob/main/skills/blood-factory-build/SKILL.md): reproducible builds, manifests, and receipts for exe and cdylib artifacts.
+- scripts/lint_skills.py: checks skill folder names, frontmatter, headings, and privacy patterns.
