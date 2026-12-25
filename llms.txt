@@ -4,4 +4,6 @@
 
 - [blood-capability-gate](https://github.com/build-on-blood/blood-skills/blob/main/skills/blood-capability-gate/SKILL.md): fail-closed capability ceilings and compile-time negative leak controls.
 - [blood-factory-build](https://github.com/build-on-blood/blood-skills/blob/main/skills/blood-factory-build/SKILL.md): reproducible builds, manifests, and receipts for exe and cdylib artifacts.
+- [blood-wasm-build](https://github.com/build-on-blood/blood-skills/blob/main/skills/blood-wasm-build/SKILL.md): WebAssembly builds with --target, 0-import caps [] cdylibs, Node.js WASI runtime checks, dual-build reproducibility.
+- [blood-bench-repro](https://github.com/build-on-blood/blood-skills/blob/main/skills/blood-bench-repro/SKILL.md): cross-language benchmark discipline, output-digest cross-checks, hardware-tagged receipts, MEASURED vs REPORTED.
 - scripts/lint_skills.py: checks skill folder names, frontmatter, headings, and privacy patterns.
