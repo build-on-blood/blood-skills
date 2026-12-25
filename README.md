@@ -1,2 +1,37 @@
-# blood-skills
-Open-source coding-agent skill pack for the Blood programming language.
+# Blood Skills
+
+> Coding-agent skills for writing, gating, and verifying [Blood](https://github.com/anomalyco/blood) 0.0.22 projects.
+
+Maintained by [Build on Blood (BoB)](https://github.com/build-on-blood). **Blood in, Blood out.**
+
+Each skill is a folder under `skills/` with a `SKILL.md` file: YAML frontmatter (`name`, `description`) followed by a procedure an agent can follow and a list of verified Blood 0.0.22 gotchas.
+
+## Skills
+
+| Skill | Use it to |
+| --- | --- |
+| [blood-capability-gate](skills/blood-capability-gate/SKILL.md) | Design, enforce, and verify fail-closed capability ceilings (`caps: [...]`, `needs { ... }`, compile-time negative leak controls). |
+| [blood-factory-build](skills/blood-factory-build/SKILL.md) | Build, test, and verify byte-identical reproducibility of Blood executables and `cdylib` libraries, with SHA256 manifests and receipts. |
+
+## Install
+
+Copy a skill folder into the skills directory your coding agent reads, for example:
+
+```sh
+git clone https://github.com/build-on-blood/blood-skills
+cp -r blood-skills/skills/blood-capability-gate <agent-skills-directory>/
+```
+
+## Lint
+
+```sh
+python3 scripts/lint_skills.py
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the organization rules in [build-on-blood/.github](https://github.com/build-on-blood/.github/blob/main/ORG-RULES.md).
+
+## License
+
+[MIT](LICENSE)
