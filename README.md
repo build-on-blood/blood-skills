@@ -15,6 +15,7 @@ Each skill is a folder under `skills/` with a `SKILL.md` file: YAML frontmatter 
 | [blood-wasm-build](skills/blood-wasm-build/SKILL.md) | Build, reproduce, and runtime-test Blood 0.0.22 WebAssembly modules (`--target wasm32-wasip1`, `--target wasm32-unknown-unknown`, 0-import `caps: []` cdylibs, Node.js WASI). |
 | [blood-bench-repro](skills/blood-bench-repro/SKILL.md) | Design and report cross-language benchmarks with cross-verified output digests, warmups, median/min/max timings, hardware-tagged receipts, and `MEASURED` vs `REPORTED` labels. |
 | [blood-install](skills/blood-install/SKILL.md) | Adopt Blood into existing Node/TS, Python, C/C++, Rust, Go, or MCP repos via `install-blood` (0-import Wasm drop-in, native/sidecar attach, hot-path conversion, lockfile verification, and skill install). |
+| [blood-verified-writer](skills/blood-verified-writer/SKILL.md) | Save state files so a concurrent or hostile holder can never cause a silent loss (temp write, fsync, atomic rename, read-back verify; torn reads count as loud). |
 
 ## Install
 
