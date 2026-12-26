@@ -110,6 +110,17 @@ The `AGENTS.md` update is fenced between `<!-- BEGIN BUILD-ON-BLOOD -->` and `<!
 3. **Require byte-identical dual builds.** Compile twice with separate `--db` stores before shipping native or Wasm artifacts and record SHA256 digests in `blood.lock.json` / `MANIFEST.sha256`.
 4. **Separate `MEASURED` from `REPORTED`.** Record compiler version, command, artifact size, SHA256, and test pass counts from actual local runs.
 
+## Windows Notes (Blood `0.0.23`)
+
+Measured on Windows 10 x86-64 with the official `blood-0.0.23-windows-x86_64.zip`. Upstream marks Windows as experimental, and this is one machine.
+
+- **The build id differs from the Linux receipts.** The Windows binary prints `blood 0.0.23 (#5451f8f8, store vintage #ce5d0f30)`; the Linux receipts say `#304e45c1` with the same version and store vintage. Check the archive's SHA256 against the release's `SHA256SUMS.txt`, and do not fail a version check on the build id alone.
+- **Without a C toolchain you can check, lint, and run tests on the VM engine.** `blood check`, `blood lint`, and `blood test --engine vm` work, and so do compile-time leak controls. Plain `blood test` is refused with exit 2 (`could not start clang.exe`).
+- **Native builds need Clang 16+ and the Windows SDK / MSVC libraries.** With only an unpacked Clang 19.1.7, linking failed on `msvcrt.lib`, `ucrt.lib`, and `vcruntime.lib`.
+- **Wasm builds need a Clang with the `wasm32` backend.** The Clang in LLVM's `clang+llvm-19.1.7-x86_64-pc-windows-msvc` archive does not have it, and Blood refuses the target.
+- **Keep `BLOOD_CACHE_DIR` outside the enclosing git checkout.** Otherwise commands exit 2 with `cache_inside_checkout`. A leak control that fails this way has proved nothing: require `service_wiring` in the diagnostic, not just a non-zero exit.
+- **Report VM and native results separately.** A pass on the VM engine is not a native pass.
+
 ## Related Skills & Tools
 
 - [blood-capability-gate](../blood-capability-gate/SKILL.md) — capability ceilings and compile-time leak controls.
