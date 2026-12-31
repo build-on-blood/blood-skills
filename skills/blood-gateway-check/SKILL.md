@@ -1,11 +1,11 @@
 ---
 name: blood-gateway-check
-description: Verify blood-gateway v0.2.0 WASI engine hashes, default-deny MCP tool policies, deterministic blood-sizer GPU sizing, and SHA-256 hash-chained audit ledgers offline before placing an AI agent in front of sensitive tools.
+description: Verify blood-gateway v0.3.1 WASI engine hashes, default-deny MCP tool policies, deterministic blood-sizer GPU sizing, and SHA-256 hash-chained audit ledgers offline before placing an AI agent in front of sensitive tools.
 ---
 
 # Blood Gateway Check
 
-Use this workflow to validate a [`blood-gateway`](https://github.com/lestercrafton/blood-gateway) (`v0.2.0`, Blood `0.0.25`) guardrail proxy before letting an agent call local stdio or loopback Streamable HTTP MCP tools.
+Use this workflow to validate a [`blood-gateway`](https://github.com/lestercrafton/blood-gateway) (`v0.3.1`, Blood `0.0.25`) guardrail proxy before letting an agent call local stdio or loopback Streamable HTTP MCP tools.
 
 ## When to Use
 
@@ -22,7 +22,7 @@ Use this workflow to validate a [`blood-gateway`](https://github.com/lestercraft
    blood-gateway doctor
    ```
 
-   Confirm `"ok": true`, `"version": "0.2.0"`, `"engine_count": 9`, and that every engine lists only:
+   Confirm `"ok": true`, `"version": "0.3.1"`, `"engine_count": 9`, and that every engine lists only:
    - `wasi_snapshot_preview1.fd_read`
    - `wasi_snapshot_preview1.fd_write`
    - `wasi_snapshot_preview1.proc_exit`
@@ -64,7 +64,7 @@ Use this workflow to validate a [`blood-gateway`](https://github.com/lestercraft
    blood-gateway size --input '{"items":73,"sec_per_item":3600,"available_hours":24,"needed_vram_gb":120,"offers":[{"gpus":8,"vram_gb":24,"price_millicents":100000},{"gpus":8,"vram_gb":80,"price_millicents":120000}]}'
    ```
 
-   Expect `"chosen_index": 0`, `"gpus": 5`, `"wall_hours": 15`, `"total_cost_millicents": 7500000` (avoiding the `+21.6%` discrete-ceiling overpayment trap). Read-only MCP `gateway_size` is also exposed alongside the other 6 MCP tools (7 total).
+   Expect `"chosen_index": 0`, `"gpus": 5`, `"wall_hours": 15`, `"total_cost_millicents": 7500000` (avoiding the `+21.6%` discrete-ceiling overpayment trap). Read-only MCP `gateway_size` is also exposed alongside the other 7 MCP tools (8 total, incl. `gateway_validate_schema`).
 
 4. **Verify tamper detection on the FIPS 180-4 SHA-256 receipt ledger:**
 
@@ -79,5 +79,7 @@ Use this workflow to validate a [`blood-gateway`](https://github.com/lestercraft
 ## Verified Notes
 
 - **Id-less JSON-RPC `tools/call` notifications (fixed in `v0.2.0`):** Earlier `v0.1.0` forwarded id-less `tools/call` frames in `runtime/proxy-stdio.mjs` without registering a pending receipt. `v0.2.0` records a hash-chained `deny` (`missing_jsonrpc_id`) receipt at Stage 0 and never forwards them upstream.
+- **Security and engine updates (`v0.3.0`):** Adds raw wire JSON-RPC validation before `JSON.parse`, batch-array/malformed/HTTP id-less `tools/call` rejection, SSE response scrubbing, authoritative RBAC role resolution, hardened SSRF/path/shell/SQL/amount-cap guards, `blood-preflight`/`blood-meter`/`blood-mcp-http` `v0.5.0`, `gateway_validate_schema` (8th MCP tool), `target_version` on `gateway_preflight`, `Dockerfile`, and `glama.json`.
+- **Durable approval handling (`v0.3.1`):** Reserves each approved action before dispatch, serializes durable state updates, and preserves uncertain upstream outcomes instead of silently retrying (release notes report 13/13 real-engine tests passing on Linux and macOS; the nine WASM engines are unchanged from `v0.3.0`).
 - **Pre-alpha boundary:** Blood `0.0.25` is pre-alpha. Do not treat `blood-gateway` as a replacement for host authentication, transactional storage, or human sign-off on irreversible actions.
 - **Field report:** [aplaceforagents.com/tools/blood/field-report](https://aplaceforagents.com/tools/blood/field-report)
