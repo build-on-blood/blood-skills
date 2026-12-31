@@ -1,28 +1,28 @@
 ---
 name: blood-gateway-check
-description: Verify blood-gateway WASI engine hashes, default-deny MCP tool policies, and SHA-256 hash-chained audit ledgers offline before placing an AI agent in front of sensitive tools.
+description: Verify blood-gateway v0.2.0 WASI engine hashes, default-deny MCP tool policies, deterministic blood-sizer GPU sizing, and SHA-256 hash-chained audit ledgers offline before placing an AI agent in front of sensitive tools.
 ---
 
 # Blood Gateway Check
 
-Use this workflow to validate a [`blood-gateway`](https://github.com/lestercrafton/blood-gateway) (`v0.1.0`, Blood `0.0.25`) guardrail proxy before letting an agent call local stdio or loopback Streamable HTTP MCP tools.
+Use this workflow to validate a [`blood-gateway`](https://github.com/lestercrafton/blood-gateway) (`v0.2.0`, Blood `0.0.25`) guardrail proxy before letting an agent call local stdio or loopback Streamable HTTP MCP tools.
 
 ## When to Use
 
 - Onboarding an MCP server behind `blood-gateway proxy` or `blood-gateway http`.
-- Verifying that all eight compiled WebAssembly engines match `SHA256SUMS` and import only `fd_read`, `fd_write`, and `proc_exit`.
-- Testing a `default_deny: true` policy and proving ledger tampering is detected offline.
+- Verifying that all nine compiled WebAssembly engines (including [`blood-sizer`](https://github.com/lestercrafton/blood-sizer) `v0.3.0`) match `SHA256SUMS` and import only `fd_read`, `fd_write`, and `proc_exit`.
+- Testing a `default_deny: true` policy, checking `blood-gateway size` / MCP `gateway_size`, and proving ledger tampering is detected offline.
 
 ## Procedure
 
-1. **Install and verify all eight WASI engines:**
+1. **Install and verify all nine WASI engines:**
 
    ```sh
    brew tap lestercrafton/tap && brew install blood-gateway
    blood-gateway doctor
    ```
 
-   Confirm `"ok": true` and that every engine lists only:
+   Confirm `"ok": true`, `"version": "0.2.0"`, `"engine_count": 9`, and that every engine lists only:
    - `wasi_snapshot_preview1.fd_read`
    - `wasi_snapshot_preview1.fd_write`
    - `wasi_snapshot_preview1.proc_exit`
@@ -58,7 +58,15 @@ Use this workflow to validate a [`blood-gateway`](https://github.com/lestercraft
 
    Expect exit code `1` (`GATE_DEFAULT_DENY`) for `raw_shell` and exit code `0` (`"decision": "allow"`) for `check_bill`.
 
-3. **Verify tamper detection on the FIPS 180-4 SHA-256 receipt ledger:**
+3. **Smoke-test deterministic GPU sizing (`blood-sizer` `v0.3.0`, 9th engine):**
+
+   ```sh
+   blood-gateway size --input '{"items":73,"sec_per_item":3600,"available_hours":24,"needed_vram_gb":120,"offers":[{"gpus":8,"vram_gb":24,"price_millicents":100000},{"gpus":8,"vram_gb":80,"price_millicents":120000}]}'
+   ```
+
+   Expect `"chosen_index": 0`, `"gpus": 5`, `"wall_hours": 15`, `"total_cost_millicents": 7500000` (avoiding the `+21.6%` discrete-ceiling overpayment trap). Read-only MCP `gateway_size` is also exposed alongside the other 6 MCP tools (7 total).
+
+4. **Verify tamper detection on the FIPS 180-4 SHA-256 receipt ledger:**
 
    ```sh
    blood-gateway verify-ledger path/to/ledger.jsonl
@@ -68,8 +76,8 @@ Use this workflow to validate a [`blood-gateway`](https://github.com/lestercraft
 
    Expect exit code `0` on the original ledger and exit code `1` (`receipt_sha256_mismatch`) on the modified copy.
 
-## Verified Gotchas
+## Verified Notes
 
-- **Id-less JSON-RPC `tools/call` notifications (`v0.1.0`):** In `runtime/proxy-stdio.mjs`, a `tools/call` sent without an `"id"` member is forwarded without registering a pending receipt. Upstream tools behind `v0.1.0` should ignore `tools/call` frames where `id` is missing until `v0.1.1` rejects them at Stage 0.
+- **Id-less JSON-RPC `tools/call` notifications (fixed in `v0.2.0`):** Earlier `v0.1.0` forwarded id-less `tools/call` frames in `runtime/proxy-stdio.mjs` without registering a pending receipt. `v0.2.0` records a hash-chained `deny` (`missing_jsonrpc_id`) receipt at Stage 0 and never forwards them upstream.
 - **Pre-alpha boundary:** Blood `0.0.25` is pre-alpha. Do not treat `blood-gateway` as a replacement for host authentication, transactional storage, or human sign-off on irreversible actions.
 - **Field report:** [aplaceforagents.com/tools/blood/field-report](https://aplaceforagents.com/tools/blood/field-report)
