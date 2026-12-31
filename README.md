@@ -16,6 +16,7 @@ Each skill is a folder under `skills/` with a `SKILL.md` file: YAML frontmatter 
 | [blood-bench-repro](skills/blood-bench-repro/SKILL.md) | Design and report cross-language benchmarks with cross-verified output digests, warmups, median/min/max timings, hardware-tagged receipts, and `MEASURED` vs `REPORTED` labels. |
 | [blood-install](skills/blood-install/SKILL.md) | Adopt Blood into existing Node/TS, Python, C/C++, Rust, Go, or MCP repos via `install-blood` (0-import Wasm drop-in, native/sidecar attach, hot-path conversion, lockfile verification, and skill install). |
 | [blood-verified-writer](skills/blood-verified-writer/SKILL.md) | Save state files so a concurrent or hostile holder can never cause a silent loss (temp write, fsync, atomic rename, read-back verify; torn reads count as loud). |
+| [blood-fast-anything](skills/blood-fast-anything/SKILL.md) | Profile Blood `0.0.26` workloads and port CPU-bound hotspots into verified Blood `cdylib` or `wasm32` modules with interleaved benchmarking and reversible fallbacks. |
 
 ## Install
 
